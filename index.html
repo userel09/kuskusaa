@@ -1,0 +1,583 @@
+<!doctype html>
+<html lang="ka">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>amore</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Georgia", "Arial", sans-serif;
+        background: linear-gradient(
+          135deg,
+          #ffc0cb 0%,
+          #ffb6c1 50%,
+          #ffb3ba 100%
+        );
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        overflow: hidden;
+        position: relative;
+      }
+
+      /* Floating hearts background */
+      .bg-hearts {
+        position: fixed;
+        font-size: 30px;
+        opacity: 0.15;
+        animation: float-bg 15s infinite ease-in-out;
+        pointer-events: none;
+      }
+
+      @keyframes float-bg {
+        0%,
+        100% {
+          transform: translateY(0) rotate(0deg);
+        }
+        50% {
+          transform: translateY(-30px) rotate(15deg);
+        }
+      }
+
+      /* Envelope Page */
+      .envelope-page {
+        text-align: center;
+        position: relative;
+      }
+
+      .envelope-page.hidden {
+        animation: fadeOut 0.5s ease-out forwards;
+      }
+
+      @keyframes fadeOut {
+        to {
+          opacity: 0;
+          transform: scale(0.8);
+        }
+      }
+
+      .envelope-wrapper {
+        position: relative;
+        width: 400px;
+        height: 280px;
+        margin: 0 auto;
+        cursor: pointer;
+        transition: transform 0.3s ease;
+        perspective: 1000px;
+      }
+
+      .envelope-wrapper:hover {
+        transform: scale(1.05);
+      }
+
+      .envelope-wrapper:hover .envelope-flap {
+        transform: rotateX(-10deg);
+      }
+
+      .envelope-body {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(135deg, #dc143c 0%, #b22222 100%);
+        border-radius: 8px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      }
+
+      .envelope-flap {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 52%;
+        background: linear-gradient(135deg, #ff6b6b 0%, #dc143c 100%);
+        transform-origin: top center;
+        transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        clip-path: polygon(0 0, 50% 100%, 100% 0);
+        z-index: 2;
+        box-shadow: 0 5px 25px rgba(0, 0, 0, 0.2);
+      }
+
+      .envelope-wrapper.opening .envelope-flap {
+        transform: rotateX(180deg);
+      }
+
+      .open-text {
+        margin-top: 40px;
+        font-size: 48px;
+        font-weight: bold;
+        color: #c41e3a;
+        text-shadow: 3px 3px 8px rgba(0, 0, 0, 0.2);
+        font-family: "Georgia", serif;
+        animation: textPulse 2s ease-in-out infinite;
+      }
+
+      @keyframes textPulse {
+        0%,
+        100% {
+          transform: scale(1);
+        }
+        50% {
+          transform: scale(1.08);
+        }
+      }
+
+      .sparkles {
+        position: absolute;
+        top: -50px;
+        left: 50%;
+        transform: translateX(-50%);
+        font-size: 35px;
+        animation: sparkle 2s ease-in-out infinite;
+      }
+
+      @keyframes sparkle {
+        0%,
+        100% {
+          opacity: 0.4;
+          transform: translateX(-50%) scale(0.8);
+        }
+        50% {
+          opacity: 1;
+          transform: translateX(-50%) scale(1.2);
+        }
+      }
+
+      /* Question Page */
+      .question-page {
+        display: none;
+        text-align: center;
+        padding: 20px;
+        position: relative;
+        animation: slideIn 0.8s ease-out;
+      }
+
+      .question-page.active {
+        display: block;
+      }
+
+      @keyframes slideIn {
+        from {
+          opacity: 0;
+          transform: translateY(50px) scale(0.9);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+      }
+
+      .question-gif {
+        width: 250px;
+        height: 250px;
+        margin: 0 auto 30px;
+        border-radius: 50%;
+        overflow: hidden;
+        box-shadow: 0 15px 50px rgba(0, 0, 0, 0.25);
+        background: white;
+        padding: 20px;
+        position: relative;
+      }
+
+      .question-gif img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        transition: opacity 0.3s ease;
+      }
+
+      .question-gif img#sadGif {
+        mix-blend-mode: multiply;
+      }
+
+      .question-gif img.hidden {
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      .question-text {
+        font-size: 44px;
+        font-weight: bold;
+        color: #4a4a4a;
+        margin: 30px 0;
+        text-shadow: 2px 2px 6px rgba(0, 0, 0, 0.1);
+        font-family: "Georgia", serif;
+      }
+
+      .buttons-container {
+        display: flex;
+        gap: 25px;
+        justify-content: center;
+        align-items: center;
+        margin-top: 50px;
+        min-height: 100px;
+      }
+
+      .btn {
+        padding: 18px 50px;
+        font-size: 28px;
+        font-weight: bold;
+        border: none;
+        border-radius: 60px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+        font-family: "Arial", sans-serif;
+      }
+
+      .btn-yes {
+        background: linear-gradient(135deg, #ff1493 0%, #ff69b4 100%);
+        color: white;
+      }
+
+      .btn-yes:hover {
+        transform: scale(1.08);
+        box-shadow: 0 8px 25px rgba(255, 20, 147, 0.5);
+      }
+
+      .btn-no {
+        background: linear-gradient(135deg, #ffe4e1 0%, #ffcccb 100%);
+        color: #888;
+        position: relative;
+        transition: all 0.3s ease;
+      }
+
+      .btn-no:hover {
+        transform: scale(0.95);
+      }
+
+      .btn-no.hidden {
+        opacity: 0;
+        pointer-events: none;
+        transform: scale(0);
+      }
+
+      /* Success Page */
+      .success-page {
+        display: none;
+        text-align: center;
+        animation: zoomIn 0.6s ease-out;
+      }
+
+      .success-page.active {
+        display: block;
+      }
+
+      @keyframes zoomIn {
+        from {
+          opacity: 0;
+          transform: scale(0.5) rotate(-5deg);
+        }
+        to {
+          opacity: 1;
+          transform: scale(1) rotate(0deg);
+        }
+      }
+
+      .success-gif {
+        width: 300px;
+        height: 300px;
+        margin: 20px auto;
+        border-radius: 50%;
+        overflow: hidden;
+        box-shadow: 0 20px 60px rgba(255, 20, 147, 0.4);
+        background: white;
+        padding: 30px;
+        animation: bounce 1s ease-in-out infinite;
+      }
+
+      @keyframes bounce {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(-15px);
+        }
+      }
+
+      .success-gif img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+      }
+
+      .success-text {
+        font-size: 52px;
+        font-weight: bold;
+        color: #ff1493;
+        text-shadow: 4px 4px 10px rgba(0, 0, 0, 0.3);
+        margin-top: 30px;
+        font-family: "Georgia", serif;
+      }
+
+      /* Falling Hearts */
+      .falling-heart {
+        position: fixed;
+        font-size: 40px;
+        animation: fall 4s linear infinite;
+        pointer-events: none;
+        opacity: 0.9;
+      }
+
+      @keyframes fall {
+        0% {
+          transform: translateY(-100vh) rotate(0deg);
+          opacity: 1;
+        }
+        100% {
+          transform: translateY(100vh) rotate(360deg);
+          opacity: 0;
+        }
+      }
+
+      @media (max-width: 600px) {
+        .envelope-wrapper {
+          width: 300px;
+          height: 210px;
+        }
+        .envelope-heart {
+          font-size: 70px;
+        }
+        .open-text {
+          font-size: 36px;
+        }
+        .question-text {
+          font-size: 32px;
+        }
+        .success-text {
+          font-size: 38px;
+        }
+        .btn {
+          padding: 15px 35px;
+          font-size: 22px;
+        }
+        .question-gif,
+        .success-gif {
+          width: 200px;
+          height: 200px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Background floating hearts -->
+    <div class="bg-hearts" style="top: 10%; left: 10%">💕</div>
+    <div class="bg-hearts" style="top: 20%; right: 15%; animation-delay: 2s">
+      ❤️
+    </div>
+    <div class="bg-hearts" style="bottom: 15%; left: 20%; animation-delay: 4s">
+      💗
+    </div>
+    <div class="bg-hearts" style="bottom: 25%; right: 10%; animation-delay: 6s">
+      💖
+    </div>
+
+    <!-- Envelope Page -->
+    <div class="envelope-page" id="envelopePage">
+      <div
+        class="envelope-wrapper"
+        id="envelopeWrapper"
+        onclick="openEnvelope()"
+      >
+        <div class="envelope-body">
+          <div class="envelope-flap"></div>
+        </div>
+      </div>
+      <div class="open-text">For You, Kuskusaa</div>
+    </div>
+
+    <!-- Question Page -->
+    <div class="question-page" id="questionPage">
+      <div class="question-gif">
+        <img
+          id="happyGif"
+          src="https://media2.giphy.com/media/v1.Y2lkPTc5MGI3NjExZHc0eTQ1cHRxNzJ4eDQxbmJyb28zOGVkbzRzMXAwcDA5ZXk0a3NoeCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/gjHkRHSuHqu99y9Yjt/giphy.gif"
+          alt="დათვები"
+        />
+        <img
+          id="sadGif"
+          class="hidden"
+          src="https://media3.giphy.com/media/v1.Y2lkPTc5MGI3NjExYWxvdm5zbGp5OWphaXkxN3E4ZXk3YWUxZGEzcXdoenFhbTd4b3E5dyZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/eKfpB6WZeKC1DiGrj8/giphy.gif"
+          alt="მოწყენილი დათვი"
+        />
+      </div>
+
+      <div class="question-text">Will you be my valentine? :(</div>
+
+      <div class="buttons-container">
+        <button class="btn btn-yes" id="yesBtn" onclick="sayYes()">
+          kiihhh
+        </button>
+        <button class="btn btn-no" id="noBtn" onclick="sayNo()">No</button>
+      </div>
+    </div>
+
+    <!-- Success Page -->
+    <div class="success-page" id="successPage">
+      <div class="success-gif">
+        <img
+          src="https://media4.giphy.com/media/v1.Y2lkPTZjMDliOTUyeXV2Y2l5cmIyMmltN2hiaTVibjc1NnFzZ2ExZDJhbWMycTJ4bjNxMyZlcD12MV9zdGlja2Vyc19zZWFyY2gmY3Q9cw/fvN5KrNcKKUyX7hNIA/giphy.gif"
+          alt="ჩახუტება"
+        />
+      </div>
+      <div class="success-text">ეგრეც ვიცოდიი</div>
+    </div>
+
+    <script>
+      let noClickCount = 0;
+      const noTexts = [
+        "No",
+        "Sure?",
+        "Give me a chance",
+        "Seriously?",
+        "100%?",
+        "Pleasee",
+        "Really?",
+      ];
+
+      // Add background hearts on page load
+      function createBackgroundHearts() {
+        const hearts = ["💕", "❤️", "💗", "💖", "💘"];
+        for (let i = 0; i < 8; i++) {
+          setTimeout(() => {
+            const heart = document.createElement("div");
+            heart.className = "bg-hearts";
+            heart.textContent =
+              hearts[Math.floor(Math.random() * hearts.length)];
+            heart.style.left = Math.random() * 100 + "%";
+            heart.style.top = Math.random() * 100 + "%";
+            heart.style.animationDelay = Math.random() * 5 + "s";
+            document.body.appendChild(heart);
+          }, i * 200);
+        }
+      }
+
+      createBackgroundHearts();
+
+      function openEnvelope() {
+        const envelopePage = document.getElementById("envelopePage");
+        const questionPage = document.getElementById("questionPage");
+        const envelopeWrapper = document.getElementById("envelopeWrapper");
+
+        // Add opening animation
+        envelopeWrapper.classList.add("opening");
+
+        setTimeout(() => {
+          envelopePage.classList.add("hidden");
+        }, 800);
+
+        setTimeout(() => {
+          envelopePage.style.display = "none";
+          questionPage.classList.add("active");
+        }, 1300);
+      }
+
+      function sayNo() {
+        const noBtn = document.getElementById("noBtn");
+        const yesBtn = document.getElementById("yesBtn");
+        const happyGif = document.getElementById("happyGif");
+        const sadGif = document.getElementById("sadGif");
+
+        noClickCount++;
+
+        // Switch to sad GIF on first click
+        if (noClickCount === 1) {
+          happyGif.classList.add("hidden");
+          sadGif.classList.remove("hidden");
+        }
+
+        // Change text
+        if (noClickCount < noTexts.length) {
+          noBtn.textContent = noTexts[noClickCount];
+        }
+
+        // Fade and shrink the "no" button
+        const opacity = Math.max(0, 1 - noClickCount * 0.16);
+        noBtn.style.opacity = opacity;
+
+        const scale = Math.max(0.1, 1 - noClickCount * 0.14);
+        noBtn.style.transform = `scale(${scale})`;
+
+        // Grow the "yes" button dramatically
+        const yesScale = 1 + noClickCount * 0.35;
+        yesBtn.style.transform = `scale(${yesScale})`;
+        yesBtn.style.fontSize = `${28 + noClickCount * 6}px`;
+
+        // Move "no" button randomly
+        const randomX = (Math.random() - 0.5) * 200;
+        const randomY = (Math.random() - 0.5) * 150;
+        noBtn.style.position = "relative";
+        noBtn.style.left = `${randomX}px`;
+        noBtn.style.top = `${randomY}px`;
+
+        // Completely hide after several clicks
+        if (noClickCount >= 6) {
+          setTimeout(() => {
+            noBtn.classList.add("hidden");
+          }, 300);
+        }
+
+        // Make it harder to click
+        if (noClickCount > 3) {
+          noBtn.style.pointerEvents = "none";
+          setTimeout(() => {
+            if (noClickCount < 6) {
+              noBtn.style.pointerEvents = "auto";
+            }
+          }, 200);
+        }
+      }
+
+      function sayYes() {
+        const questionPage = document.getElementById("questionPage");
+        const successPage = document.getElementById("successPage");
+
+        // Create massive heart rain immediately
+        for (let i = 0; i < 50; i++) {
+          setTimeout(() => {
+            createFallingHeart();
+          }, i * 50); // Changed from 100 to 50 for faster falling
+        }
+
+        // Show success page
+        setTimeout(() => {
+          questionPage.style.display = "none";
+          successPage.classList.add("active");
+
+          // Continue heart rain on success page
+          setInterval(() => {
+            createFallingHeart();
+          }, 200); // Changed from 300 to 200 for more hearts
+        }, 600);
+      }
+
+      function createFallingHeart() {
+        const hearts = ["❤️", "💕", "💗", "💖", "💘", "💝", "💓", "💞"];
+        const heart = document.createElement("div");
+        heart.className = "falling-heart";
+        heart.textContent = hearts[Math.floor(Math.random() * hearts.length)];
+        heart.style.left = Math.random() * 100 + "vw";
+        heart.style.top = "-50px";
+        heart.style.animationDuration = Math.random() * 1.5 + 2 + "s"; // Faster: 2-3.5s instead of 3-5s
+        heart.style.animationDelay = "0s";
+        heart.style.fontSize = Math.random() * 20 + 30 + "px";
+        document.body.appendChild(heart);
+
+        setTimeout(() => {
+          heart.remove();
+        }, 4000); // Remove faster
+      }
+    </script>
+  </body>
+</html>
